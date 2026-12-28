@@ -58,6 +58,38 @@ export const PRODUCTS: Product[] = [
     icon: '🍯',
     category: 'Lip Care',
   },
+  {
+    id: '7',
+    name: 'Niacinamide Pore Serum',
+    description: 'Balances oil production and minimizes pores for smoother skin texture.',
+    priceUsd: 14.0,
+    icon: '✨',
+    category: 'Serum',
+  },
+  {
+    id: '8',
+    name: 'Green Tea Clay Mask',
+    description: 'Detoxifying clay mask with green tea to clear blackheads without drying.',
+    priceUsd: 10.5,
+    icon: '🍵',
+    category: 'Cleanser',
+  },
+  {
+    id: '9',
+    name: 'Rosewater Hydrating Mist',
+    description: 'Refreshing facial mist to cool and hydrate your skin anytime.',
+    priceUsd: 9.0,
+    icon: '🌹',
+    category: 'Toner',
+  },
+  {
+    id: '10',
+    name: 'Aloe Vera Night Cream',
+    description: 'Deeply moisturizing night cream with pure aloe vera and ceramides.',
+    priceUsd: 13.5,
+    icon: '🌙',
+    category: 'Moisturizer',
+  },
 ];
 
 export function formatRiel(usd: number): string {

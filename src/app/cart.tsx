@@ -1,39 +1,45 @@
+import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CartItem, useCart } from '../context/CartContext';
+import { useSettings } from '../context/SettingsContext';
 import { formatRiel } from '../data/products';
 
 const MAIN_COLOR = '#2E7D6B';
 
 export default function CartScreen() {
-  const { items, updateQuantity, clearCart, totalUsd } = useCart();
+  const router = useRouter();
+  const { items, updateQuantity, checkout, totalUsd } = useCart();
+  const { isDark } = useSettings();
   const [orderPlaced, setOrderPlaced] = useState(false);
 
   const handleCheckout = () => {
-    clearCart();
+    checkout();
     setOrderPlaced(true);
   };
 
   const renderItem = ({ item }: { item: CartItem }) => (
     <View style={styles.itemCard}>
-      <Text style={styles.itemIcon}>{item.product.icon}</Text>
+      <View style={styles.itemIconBox}>
+        <Text style={styles.itemIcon}>{item.product.icon}</Text>
+      </View>
       <View style={styles.itemInfo}>
         <Text style={styles.itemName}>{item.product.name}</Text>
         <Text style={styles.itemPrice}>
-          ${(item.product.priceUsd * item.quantity).toFixed(2)} (
-          {formatRiel(item.product.priceUsd * item.quantity)})
+          ${(item.product.priceUsd * item.quantity).toFixed(2)} •{' '}
+          {formatRiel(item.product.priceUsd * item.quantity)}
         </Text>
       </View>
       <View style={styles.qtyControls}>
         <Pressable
-          style={styles.qtyBtn}
+          style={({ pressed }) => [styles.qtyBtn, pressed && styles.pressed]}
           onPress={() => updateQuantity(item.product.id, -1)}
         >
           <Text style={styles.qtyBtnText}>-</Text>
         </Pressable>
         <Text style={styles.qtyText}>{item.quantity}</Text>
         <Pressable
-          style={styles.qtyBtn}
+          style={({ pressed }) => [styles.qtyBtn, pressed && styles.pressed]}
           onPress={() => updateQuantity(item.product.id, 1)}
         >
           <Text style={styles.qtyBtnText}>+</Text>
@@ -43,18 +49,27 @@ export default function CartScreen() {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, isDark && { backgroundColor: '#121816' }]}>
       {items.length === 0 ? (
         <View style={styles.emptyBox}>
-          <Text style={styles.emptyIcon}>🛒</Text>
+          <Text style={styles.emptyIcon}>{orderPlaced ? '🎉' : '🛒'}</Text>
           <Text style={styles.emptyTitle}>
             {orderPlaced ? 'Order Confirmed!' : 'Your cart is empty'}
           </Text>
           <Text style={styles.emptyText}>
             {orderPlaced
-              ? 'Thank you for shopping with GlowPure Skincare.'
+              ? 'Thank you for shopping with GlowPure Skincare. We will prepare your order soon.'
               : 'Add products from the Products tab to see them here.'}
           </Text>
+          <Pressable
+            style={({ pressed }) => [styles.browseButton, pressed && styles.pressed]}
+            onPress={() => {
+              setOrderPlaced(false);
+              router.push('/products');
+            }}
+          >
+            <Text style={styles.browseButtonText}>Browse Products</Text>
+          </Pressable>
         </View>
       ) : (
         <>
@@ -66,13 +81,19 @@ export default function CartScreen() {
           />
           <View style={styles.footer}>
             <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>Total:</Text>
+              <Text style={styles.totalLabel}>Total</Text>
               <View style={styles.totalValues}>
                 <Text style={styles.totalUsd}>${totalUsd.toFixed(2)}</Text>
                 <Text style={styles.totalRiel}>{formatRiel(totalUsd)}</Text>
               </View>
             </View>
-            <Pressable style={styles.checkoutButton} onPress={handleCheckout}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.checkoutButton,
+                pressed && styles.pressed,
+              ]}
+              onPress={handleCheckout}
+            >
               <Text style={styles.checkoutButtonText}>Place Order</Text>
             </Pressable>
           </View>
@@ -93,16 +114,29 @@ const styles = StyleSheet.create({
   itemCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F7FBF9',
-    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
     padding: 12,
-    marginBottom: 10,
+    marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#DCEAE4',
+    borderColor: '#E5ECE9',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  itemIconBox: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#F2F9F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
   },
   itemIcon: {
-    fontSize: 28,
-    marginRight: 12,
+    fontSize: 24,
   },
   itemInfo: {
     flex: 1,
@@ -124,9 +158,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   qtyBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
+    width: 32,
+    height: 32,
+    borderRadius: 9,
     backgroundColor: MAIN_COLOR,
     alignItems: 'center',
     justifyContent: 'center',
@@ -144,16 +178,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   footer: {
-    padding: 16,
+    padding: 18,
     borderTopWidth: 1,
     borderTopColor: '#E5ECE9',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAFCFB',
   },
   totalRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   totalLabel: {
     fontSize: 18,
@@ -164,17 +198,18 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   totalUsd: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '800',
     color: MAIN_COLOR,
   },
   totalRiel: {
     fontSize: 14,
     color: '#52635E',
+    fontWeight: '600',
   },
   checkoutButton: {
     backgroundColor: MAIN_COLOR,
-    paddingVertical: 14,
+    paddingVertical: 15,
     borderRadius: 12,
     alignItems: 'center',
   },
@@ -187,21 +222,37 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
+    padding: 28,
   },
   emptyIcon: {
-    fontSize: 52,
-    marginBottom: 12,
+    fontSize: 56,
+    marginBottom: 14,
   },
   emptyTitle: {
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: 22,
+    fontWeight: '800',
     color: MAIN_COLOR,
-    marginBottom: 6,
+    marginBottom: 8,
   },
   emptyText: {
     fontSize: 14,
     color: '#52635E',
     textAlign: 'center',
+    lineHeight: 21,
+    marginBottom: 20,
+  },
+  browseButton: {
+    backgroundColor: MAIN_COLOR,
+    paddingHorizontal: 24,
+    paddingVertical: 13,
+    borderRadius: 12,
+  },
+  browseButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  pressed: {
+    opacity: 0.85,
   },
 });

@@ -8,10 +8,12 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSettings } from '../context/SettingsContext';
 
 const MAIN_COLOR = '#2E7D6B';
 
 export default function ContactScreen() {
+  const { isDark } = useSettings();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
@@ -19,9 +21,15 @@ export default function ContactScreen() {
   const [successText, setSuccessText] = useState('');
 
   const handleSend = () => {
-    if (!name.trim() || !phone.trim() || !message.trim()) {
+    const cleanPhone = phone.trim();
+    if (!name.trim() || !cleanPhone || !message.trim()) {
       setSuccessText('');
       setErrorText('Please fill in your name, phone number, and message.');
+      return;
+    }
+    if (!/^0\d{8,9}$/.test(cleanPhone)) {
+      setSuccessText('');
+      setErrorText('Phone number must start with 0 and have 9 to 10 digits.');
       return;
     }
     setErrorText('');
@@ -32,17 +40,20 @@ export default function ContactScreen() {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={[styles.container, isDark && { backgroundColor: '#121816' }]}
+      contentContainerStyle={styles.content}
+    >
       <Text style={styles.title}>Contact Us</Text>
 
       <View style={styles.infoCard}>
         <Text style={styles.label}>Phone</Text>
-        <Pressable onPress={() => Linking.openURL('tel:+85512345678')}>
-          <Text style={styles.linkText}>+855 12 345 678 (Tap to call)</Text>
+        <Pressable onPress={() => Linking.openURL('tel:0974581205')}>
+          <Text style={styles.linkText}>0974581205 (Tap to call)</Text>
         </Pressable>
 
         <Text style={styles.label}>Telegram</Text>
-        <Text style={styles.valueText}>@glowpureskincare</Text>
+        <Text style={styles.valueText}>@Cheansoraneth</Text>
 
         <Text style={styles.label}>Address</Text>
         <Text style={styles.valueText}>
