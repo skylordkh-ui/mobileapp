@@ -1,98 +1,136 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import React from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+const MAIN_COLOR = '#2E7D6B';
 
 export default function HomeScreen() {
+  const router = useRouter();
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={styles.heroCard}>
+        <Text style={styles.heroIcon}>🌿✨</Text>
+        <Text style={styles.brandName}>GlowPure Skincare</Text>
+        <Text style={styles.slogan}>Gentle botanical care for healthy, radiant skin.</Text>
+      </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <View style={styles.highlightBox}>
+        <Text style={styles.highlightTitle}>Welcome to GlowPure</Text>
+        <Text style={styles.highlightText}>
+          Discover daily cleansers, hydrating toners, brightening serums, and sun
+          protection crafted for Cambodia&apos;s tropical climate.
+        </Text>
+      </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      <View style={styles.buttonGroup}>
+        <Pressable
+          style={styles.primaryButton}
+          onPress={() => router.push('/products')}
+        >
+          <Text style={styles.primaryButtonText}>See our Products</Text>
+        </Pressable>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <Pressable
+          style={styles.secondaryButton}
+          onPress={() => router.push('/about')}
+        >
+          <Text style={styles.secondaryButtonText}>About Us</Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.secondaryButton}
+          onPress={() => router.push('/contact')}
+        >
+          <Text style={styles.secondaryButtonText}>Contact Us</Text>
+        </Pressable>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    backgroundColor: '#FFFFFF',
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
+  content: {
+    padding: 20,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
   },
-  heroSection: {
+  heroCard: {
+    width: '100%',
+    backgroundColor: '#F2F9F6',
+    borderRadius: 16,
+    padding: 28,
     alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: '#D6EBE3',
   },
-  title: {
+  heroIcon: {
+    fontSize: 54,
+    marginBottom: 12,
+  },
+  brandName: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: MAIN_COLOR,
     textAlign: 'center',
+    marginBottom: 8,
   },
-  code: {
-    textTransform: 'uppercase',
+  slogan: {
+    fontSize: 15,
+    color: '#4B5E58',
+    textAlign: 'center',
+    lineHeight: 22,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  highlightBox: {
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 24,
+    borderWidth: 1,
+    borderColor: '#E5ECE9',
+  },
+  highlightTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#1F2D29',
+    marginBottom: 6,
+  },
+  highlightText: {
+    fontSize: 14,
+    color: '#52635E',
+    lineHeight: 21,
+  },
+  buttonGroup: {
+    width: '100%',
+    gap: 12,
+  },
+  primaryButton: {
+    backgroundColor: MAIN_COLOR,
+    paddingVertical: 15,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  primaryButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  secondaryButton: {
+    backgroundColor: '#F2F9F6',
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: MAIN_COLOR,
+  },
+  secondaryButtonText: {
+    color: MAIN_COLOR,
+    fontSize: 16,
+    fontWeight: '700',
   },
 });
